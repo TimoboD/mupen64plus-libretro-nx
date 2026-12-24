@@ -1,0 +1,28 @@
+name: Build Mupen64Plus-Next (Batocera RPi5)
+
+on: [workflow_dispatch]
+
+jobs:
+  build:
+    # ubuntu-22.04-arm nutzt glibc 2.35 -> 100% kompatibel mit Batocera v44 (Buildroot)
+    runs-on: ubuntu-22.04-arm
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install Build Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libgles2-mesa-dev libegl1-mesa-dev zlib1g-dev
+
+      - name: Compile Core for Batocera RPi5 (Mesa / GLES3)
+        run: |
+          make platform=rpi5_64_mesa ARCH=aarch64 FORCE_GLES3=1 -j$(nproc)
+          strip --strip-unneeded mupen64plus_next_libretro.so
+
+      - name: Upload Core Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mupen64plus_next_libretro-batocera-rpi5
+          path: mupen64plus_next_libretro.so
